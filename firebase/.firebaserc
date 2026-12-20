@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "pg-khata-dev",
+    "dev": "pg-khata-dev",
+    "prod": "pg-khata-prod"
+  }
+}

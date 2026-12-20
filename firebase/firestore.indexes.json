@@ -1,0 +1,17 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "payments",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "tenantId", "order": "ASCENDING" },
+        { "fieldPath": "month", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": [
+    { "collectionGroup": "owners",   "fieldPath": "reminderTemplate", "indexes": [] },
+    { "collectionGroup": "tenants",  "fieldPath": "rentHistory",      "indexes": [] },
+    { "collectionGroup": "payments", "fieldPath": "note",             "indexes": [] }
+  ]
+}

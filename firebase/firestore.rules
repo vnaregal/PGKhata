@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn()          { return request.auth != null; }
+    function isOwner(ownerId)    { return signedIn() && request.auth.uid == ownerId; }
+    function newData()           { return request.resource.data; }
+    function oldData()           { return resource.data; }
+    function isStr(v, min, max)  { return v is string && v.size() >= min && v.size() <= max; }
+    function isInt(v, min, max)  { return v is int && v >= min && v <= max; }
+    function isDate(v)  { return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); }
+    function isMonth(v) { return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$'); }
+    function unchanged(keys)     { return !newData().diff(oldData()).affectedKeys().hasAny(keys); }
+    function stampedOnCreate()   { return newData().createdAt == request.time && newData().updatedAt == request.time; }
+    function stampedOnUpdate()   { return newData().updatedAt == request.time; }
+
+    // ---------- owner ----------
+    function ownerKeys() { return ['phone','pgName','rentDueDay','reminderTemplate','schemaVersion','createdAt','updatedAt']; }
+    function validOwner(d) {
+      return d.keys().hasOnly(ownerKeys()) && d.keys().hasAll(ownerKeys())
+        && isStr(d.pgName, 1, 80)
+        && isInt(d.rentDueDay, 1, 28)
+        && isStr(d.reminderTemplate, 1, 1000)
+        && d.schemaVersion == 1;
+    }
+
+    // ---------- room ----------
+    function roomKeys() { return ['roomNumber','roomKey','totalBeds','createdAt','updatedAt']; }
+    function validRoom(d) {
+      return d.keys().hasOnly(roomKeys()) && d.keys().hasAll(roomKeys())
+        && isStr(d.roomNumber, 1, 10)
+        && isStr(d.roomKey, 1, 10) && d.roomKey == d.roomKey.lower()
+        && isInt(d.totalBeds, 1, 20);
+    }
+
+    // ---------- tenant ----------
+    function tenantKeys() {
+      return ['name','phone','roomId','rentAmount','rentHistory','joiningDate','billingFrom','status',
+              'moveOutDate','lastRoomNumber','lastRemindedAt','createdAt','updatedAt'];
+    }
+    function validTenant(d) {
+      return d.keys().hasOnly(tenantKeys()) && d.keys().hasAll(tenantKeys())
+        && isStr(d.name, 1, 80)
+        && d.phone is string && d.phone.matches('^[6-9][0-9]{9}$')
+        && isStr(d.roomId, 1, 40)
+        && isInt(d.rentAmount, 1, 1000000)
+        && d.rentHistory is list && d.rentHistory.size() >= 1 && d.rentHistory.size() <= 120
+        && isDate(d.joiningDate)
+        && isMonth(d.billingFrom)
+        && ((d.status == 'active'    && d.moveOutDate == null)
+         || (d.status == 'moved_out' && isDate(d.moveOutDate)))
+        && (d.lastRoomNumber == null || isStr(d.lastRoomNumber, 1, 10))
+        && (d.lastRemindedAt == null || d.lastRemindedAt is timestamp);
+    }
+
+    // ---------- payment ----------
+    function paymentKeys() { return ['tenantId','month','amount','paidOn','mode','note','createdAt','updatedAt']; }
+    function validPayment(d) {
+      return d.keys().hasOnly(paymentKeys()) && d.keys().hasAll(paymentKeys())
+        && isStr(d.tenantId, 1, 40)
+        && isMonth(d.month)
+        && isInt(d.amount, 1, 1000000)
+        && isDate(d.paidOn)
+        && d.mode in ['cash', 'upi', 'bank', 'other']
+        && isStr(d.note, 0, 200);
+    }
+
+    // ---------- matches ----------
+    match /owners/{ownerId} {
+      allow read, delete: if isOwner(ownerId);
+      allow create: if isOwner(ownerId) && validOwner(newData()) && stampedOnCreate()
+                    && newData().phone == request.auth.token.phone_number;
+      allow update: if isOwner(ownerId) && validOwner(newData()) && stampedOnUpdate()
+                    && unchanged(['phone', 'createdAt', 'schemaVersion']);
+
+      match /rooms/{roomId} {
+        allow read, delete: if isOwner(ownerId);
+        allow create: if isOwner(ownerId) && validRoom(newData()) && stampedOnCreate();
+        allow update: if isOwner(ownerId) && validRoom(newData()) && stampedOnUpdate() && unchanged(['createdAt']);
+      }
+      match /tenants/{tenantId} {
+        allow read, delete: if isOwner(ownerId);
+        allow create: if isOwner(ownerId) && validTenant(newData()) && stampedOnCreate()
+                      && newData().status == 'active';
+        allow update: if isOwner(ownerId) && validTenant(newData()) && stampedOnUpdate() && unchanged(['createdAt']);
+      }
+      match /payments/{paymentId} {
+        allow read, delete: if isOwner(ownerId);
+        allow create: if isOwner(ownerId) && validPayment(newData()) && stampedOnCreate();
+        allow update: if isOwner(ownerId) && validPayment(newData()) && stampedOnUpdate()
+                      && unchanged(['tenantId', 'month', 'createdAt']);
+      }
+    }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
