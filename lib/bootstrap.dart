@@ -16,7 +16,7 @@ import 'core/analytics_service.dart';
 import 'core/crash_reporter.dart';
 
 /// `--dart-define=USE_EMULATOR=true` (dev only) connects to the local
-/// Auth (:9099) and Firestore (:8080) emulators.
+/// Auth (:9099) and Firestore (:8085) emulators.
 const _useEmulator = bool.fromEnvironment('USE_EMULATOR');
 
 Future<void> bootstrap(Flavor flavor, FirebaseOptions options) async {
@@ -30,7 +30,7 @@ Future<void> bootstrap(Flavor flavor, FirebaseOptions options) async {
   FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: true);
   if (_useEmulator && !flavor.isProd) {
     const host = '10.0.2.2'; // Android emulator -> host machine
-    FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+    FirebaseFirestore.instance.useFirestoreEmulator(host, 8085);
     await FirebaseAuth.instance.useAuthEmulator(host, 9099);
   }
 

@@ -22,3 +22,4 @@ android/captures/
 firebase/rules-tests/node_modules/
 firebase/*.log
 firebase/.firebase/
+android/.kotlin/

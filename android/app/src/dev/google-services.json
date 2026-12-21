@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "616274705096",
+    "project_id": "pgkhata-dev",
+    "storage_bucket": "pgkhata-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:616274705096:android:351c64862aaa40306683fd",
+        "android_client_info": {
+          "package_name": "in.pgkhata.app.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCcSVuixWIKbuSiR3O_KV9dNP2WJFqyTfM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

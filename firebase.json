@@ -1,0 +1,1 @@
+{"flutter":{"platforms":{"android":{"buildConfigurations":{"android\\app\\src\\dev":{"projectId":"pgkhata-dev","appId":"1:616274705096:android:351c64862aaa40306683fd","fileOutput":"android/app/src/dev/google-services.json"}}},"dart":{"lib/firebase_options_dev.dart":{"projectId":"pgkhata-dev","configurations":{"android":"1:616274705096:android:351c64862aaa40306683fd"}}}}}}

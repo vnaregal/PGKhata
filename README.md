@@ -35,13 +35,13 @@ Notes on choices made during implementation:
    ```
    Then apply the flavor and manifest changes described in `android_setup.md`.
 3. Firebase (needs your Google account):
-   - Create projects `pg-khata-dev` and `pg-khata-prod`.
+   - Create projects `pgkhata-dev` and `pg-khata-prod`.
    - In each: Authentication → Phone on; Firestore (Native) in `asia-south1`.
    - Prod: Blaze plan with a ₹500/month budget alert (50/90/100 %). Auth → SMS region policy: allow India only.
    - `npm install -g firebase-tools`, then `firebase login`.
    - `dart pub global activate flutterfire_cli`, then:
      ```
-     flutterfire configure --project=pg-khata-dev  --out=lib/firebase_options_dev.dart  --android-package-name=in.pgkhata.app.dev --platforms=android
+     flutterfire configure --project=pgkhata-dev  --out=lib/firebase_options_dev.dart  --android-package-name=in.pgkhata.app.dev --platforms=android
      flutterfire configure --project=pg-khata-prod --out=lib/firebase_options_prod.dart --android-package-name=in.pgkhata.app     --platforms=android
      ```
      Move each generated `google-services.json` to `android/app/src/dev/` and `android/app/src/prod/`.

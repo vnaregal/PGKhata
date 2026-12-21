@@ -2,6 +2,10 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    // START: FlutterFire Configuration
+    id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
+    // END: FlutterFire Configuration
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     // `flutterfire configure` adds the Google services and Crashlytics plugins here.
@@ -15,6 +19,11 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "in.pgkhata.app"
+
+    // AGP 9 turns resValue off by default; the flavors use it for app_name.
+    buildFeatures {
+        resValues = true
+    }
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
