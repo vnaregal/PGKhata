@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 
 import 'failures.dart';
@@ -42,7 +43,8 @@ String authMessage(String code) => switch (code) {
       'invalid-app-credential' =>
         'Couldn\'t verify this app. Update PG Khata from the Play Store.',
       'user-disabled' => 'This account has been disabled.',
-      _ => 'Something went wrong. Please try again.',
+      'operation-not-allowed' => 'Phone login isn\'t available right now. Please try again later.',
+      _ => kDebugMode ? 'Something went wrong ($code). Please try again.' : 'Something went wrong. Please try again.',
     };
 
 /// Auth codes worth reporting to Crashlytics as non-fatal.
