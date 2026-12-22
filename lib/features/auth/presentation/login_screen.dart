@@ -87,11 +87,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 class _Logo extends StatelessWidget {
   const _Logo();
   @override
-  Widget build(BuildContext context) => Container(
-        width: 72,
-        height: 72,
-        margin: const EdgeInsets.only(top: 20, bottom: 16),
-        decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(20)),
-        child: const Icon(Icons.menu_book_rounded, color: Colors.white, size: 38),
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 20, bottom: 16),
+        child: Image.asset('assets/logo/pg_khata_logo.png', width: 72, height: 72, excludeFromSemantics: true),
       );
 }

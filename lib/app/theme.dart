@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Colours from the prototype; status colours meet 4.5:1 on light backgrounds.
+/// Brand blue matches the logo; status colours meet 4.5:1 on light backgrounds.
 class AppColors {
   AppColors._();
-  static const brand = Color(0xFF1F6F5C);
-  static const brandDark = Color(0xFF174F42);
-  static const brandLight = Color(0xFFE6F2EE);
+  static const brand = Color(0xFF1D4ED8);
+  static const brandDark = Color(0xFF1E3A8A);
+  static const brandLight = Color(0xFFE8EEFC);
   static const green = Color(0xFF1B873F);
   static const greenBg = Color(0xFFE6F4EA);
   static const red = Color(0xFFC62828);
