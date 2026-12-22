@@ -20,7 +20,11 @@ class PlanTile extends ConsumerWidget {
     return ListTile(
       leading: const Icon(Icons.workspace_premium_outlined),
       title: Text(plan == null ? 'Your plan' : '${plan.id.label} plan'),
-      subtitle: plan == null ? null : Text('$beds of ${plan.bedLimit} beds used'),
+      subtitle: plan == null
+          ? null
+          : Text(beds > plan.bedLimit
+              ? '$beds beds · this plan covers up to ${plan.bedLimit}'
+              : '$beds of ${plan.bedLimit} beds used'),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.push('/plans'),
     );

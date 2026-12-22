@@ -123,6 +123,11 @@ void main() {
       expect(find.text('8 of 10 beds used'), findsOneWidget);
     });
 
+    testWidgets('WT-SB-06 on, already above the limit: wording stays sensible', (t) async {
+      await show(t, const PlanTile(), config: {'subscriptionEnabled': true}, beds: 18);
+      expect(find.text('18 beds · this plan covers up to 10'), findsOneWidget);
+    });
+
     testWidgets('WT-SB-03 plans screen shows prices from Firebase', (t) async {
       await show(t, const PlansScreen(), config: {'subscriptionEnabled': true, 'proPriceYearly': 1499});
       expect(find.text('Current plan'), findsOneWidget);

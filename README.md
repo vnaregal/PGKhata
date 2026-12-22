@@ -71,6 +71,14 @@ Release build:
 flutter build appbundle --flavor prod -t lib/main_prod.dart --obfuscate --split-debug-info=build/symbols
 ```
 
+## Subscription switch
+
+Off by default. To turn plans on, open Firestore in the Firebase console and set `config/app` → `subscriptionEnabled` (boolean) to `true`. Missing or `false` means free for everyone. Limits and prices are optional fields in the same document (LLD 21.2).
+
+Don't turn it on in prod until Google Play payment (LLD 21.7) is released: owners would hit the 10-bed limit with no way to pay.
+
+Deploy the Firestore rules before releasing this version. Without them, account deletion stops with an error.
+
 ## CI
 
 - `ci.yml`: format check, analyze, unit tests, Firestore rules tests on the emulator.
