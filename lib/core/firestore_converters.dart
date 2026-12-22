@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../features/owner/domain/owner.dart';
 import '../features/rent/domain/payment.dart';
 import '../features/rooms/domain/room.dart';
+import '../features/subscription/domain/subscription.dart';
 import '../features/tenants/domain/tenant.dart';
 import 'date_only.dart';
 import 'month_key.dart';
@@ -21,6 +22,38 @@ class FsConvert {
         rentDueDay: (d['rentDueDay'] as num).toInt(),
         reminderTemplate: d['reminderTemplate'] as String,
         schemaVersion: (d['schemaVersion'] as num?)?.toInt() ?? kSchemaVersion,
+      );
+
+  // ---------- subscription ----------
+
+  /// Every field is optional: a missing or wrong value keeps the default, and
+  /// anything but a real `true` leaves subscriptions off.
+  static SubscriptionConfig subscriptionConfigFrom(Map<String, dynamic>? d) {
+    int number(String key, int fallback) {
+      final v = d?[key];
+      return v is num && v > 0 ? v.toInt() : fallback;
+    }
+
+    return SubscriptionConfig(
+      enabled: d?['subscriptionEnabled'] == true,
+      plans: [
+        for (final p in kDefaultPlans)
+          Plan(
+            id: p.id,
+            bedLimit: number('${p.id.configPrefix}BedLimit', p.bedLimit),
+            priceYearly: number('${p.id.configPrefix}PriceYearly', p.priceYearly),
+            priceMonthly: number('${p.id.configPrefix}PriceMonthly', p.priceMonthly),
+            offerYearly: d?['${p.id.configPrefix}OfferYearly'] == 0
+                ? null
+                : switch (number('${p.id.configPrefix}OfferYearly', p.offerYearly ?? 0)) { 0 => null, final v => v },
+          ),
+      ],
+    );
+  }
+
+  static Entitlement entitlementFrom(Map<String, dynamic> d) => Entitlement(
+        plan: PlanId.fromFirestore(d['plan'] as String),
+        validUntil: (d['validUntil'] as Timestamp?)?.toDate(),
       );
 
   // ---------- room ----------

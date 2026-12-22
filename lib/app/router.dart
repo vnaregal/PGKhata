@@ -12,6 +12,8 @@ import '../features/rooms/presentation/rooms_tab.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/setup/presentation/setup_screen.dart';
 import '../features/shell/presentation/home_shell.dart';
+import '../features/subscription/application/subscription_providers.dart';
+import '../features/subscription/presentation/plans_screen.dart';
 import '../features/tenants/presentation/past_tenants_screen.dart';
 import '../features/tenants/presentation/tenant_detail_screen.dart';
 import '../features/tenants/presentation/tenants_tab.dart';
@@ -22,6 +24,7 @@ class RouterRefresh extends ChangeNotifier {
   RouterRefresh(Ref ref) {
     ref.listen(authStateProvider, (_, __) => notifyListeners());
     ref.listen(ownerProvider, (_, __) => notifyListeners());
+    ref.listen(planStatusProvider, (_, __) => notifyListeners());
     ref.listen(authControllerProvider, (_, __) => notifyListeners());
   }
 }
@@ -45,6 +48,7 @@ String? appRedirect(Ref ref, String loc) {
   if (snap.owner == null) return loc == '/setup' ? null : '/setup';
 
   if (atAuth || loc == '/setup' || loc == '/splash') return '/rent';
+  if (loc == '/plans' && !ref.read(planStatusProvider).enabled) return '/rent';
   return null;
 }
 
@@ -64,6 +68,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/setup', builder: (_, __) => const SetupScreen()),
       GoRoute(path: '/settings', builder: (_, __) => const SettingsScreen()),
+      GoRoute(path: '/plans', builder: (_, __) => const PlansScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [

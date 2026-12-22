@@ -12,6 +12,7 @@ import '../../../core/widgets/common.dart';
 import '../../owner/domain/owner.dart';
 import '../../rent/application/rent_providers.dart';
 import '../../rent/domain/tenant_month_status.dart';
+import '../../subscription/presentation/plan_tile.dart';
 import '../../tenants/domain/tenant.dart';
 import '../application/settings_controller.dart';
 import 'delete_account_flow.dart';
@@ -195,6 +196,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   FilledButton(onPressed: _dirty ? _save : null, child: const Text('Save settings')),
+                  const SectionTitle('Plan'),
+                  const Card(child: PlanTile()),
                   const SectionTitle('Account'),
                   Card(
                     child: Column(children: [
@@ -219,7 +222,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       const Divider(height: 1),
                       KeyValueRow('Version',
-                          '${info?.version ?? ''} (${info?.buildNumber ?? ''})${flavor.isProd ? '' : ' Â· ${flavor.label}'}'),
+                          '${info?.version ?? ''} (${info?.buildNumber ?? ''})${flavor.isProd ? '' : ' · ${flavor.label}'}'),
                       const Divider(height: 1),
                       KeyValueRow('Today', DateOnly.fromDateTime(DateTime.now()).toDisplay()),
                     ]),

@@ -5,6 +5,7 @@ enum BusinessRule {
   roomHasTenants('Tenants stay in this room. Move them out first.'),
   duplicateRoom('This room number already exists.'),
   bedsBelowOccupied('Beds can\'t be fewer than the tenants staying here.'),
+  planBedLimit('Your plan\'s bed limit is reached. Upgrade to add more.'),
   tenantNotFound('Tenant not found.'),
   notBilledInMonth('This tenant is not billed for that month.'),
   joinDateHidesPayments('Payments exist before this date. Delete them first.'),

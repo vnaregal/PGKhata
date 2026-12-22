@@ -93,6 +93,16 @@ service cloud.firestore {
       }
     }
 
+    // ---------- subscription ----------
+    // The on/off switch, limits and prices. Changed only in the Firebase console.
+    match /config/app {
+      allow get: if signedIn();
+    }
+    // The owner's paid plan. Written only by the console (now) or Cloud Functions (later).
+    match /entitlements/{ownerId} {
+      allow get, delete: if isOwner(ownerId); // delete: account deletion
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

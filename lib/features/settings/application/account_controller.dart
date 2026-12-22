@@ -6,6 +6,7 @@ import '../../../core/failure_mapper.dart';
 import '../../../core/failures.dart';
 import '../../../core/firestore_paths.dart';
 import '../../../core/result.dart';
+import '../../subscription/application/subscription_providers.dart';
 
 final accountControllerProvider = Provider((ref) => AccountController(ref));
 
@@ -32,6 +33,7 @@ class AccountController {
     final db = _ref.read(firestoreProvider);
     var deleted = 0;
     try {
+      await _ref.read(subscriptionRepositoryProvider).deleteEntitlementNow(uid);
       for (final path in [FsPaths.payments(uid), FsPaths.tenants(uid), FsPaths.rooms(uid)]) {
         while (true) {
           final page = await db.collection(path).limit(450).get(const GetOptions(source: Source.server));

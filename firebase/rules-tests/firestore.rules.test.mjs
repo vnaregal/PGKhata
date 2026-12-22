@@ -202,3 +202,36 @@ describe('validation', () => {
     );
   });
 });
+
+describe('subscription', () => {
+  const seed = () =>
+    env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'config/app'), { subscriptionEnabled: false });
+      await setDoc(doc(db, `entitlements/${A}`), { plan: 'pro', validUntil: Timestamp.now() });
+    });
+
+  it('RT-15 a signed-in owner reads the switch, nobody writes it', async () => {
+    await seed();
+    await assertSucceeds(getDoc(doc(dbA(), 'config/app')));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), 'config/app')));
+    await assertFails(setDoc(doc(dbA(), 'config/app'), { subscriptionEnabled: true }));
+    await assertFails(updateDoc(doc(dbA(), 'config/app'), { subscriptionEnabled: true }));
+    await assertFails(deleteDoc(doc(dbA(), 'config/app')));
+  });
+  it('RT-16 an owner reads only their own plan', async () => {
+    await seed();
+    await assertSucceeds(getDoc(doc(dbA(), `entitlements/${A}`)));
+    await assertFails(getDoc(doc(dbB(), `entitlements/${A}`)));
+  });
+  it('RT-17 an owner cannot give themselves a plan', async () => {
+    await assertFails(setDoc(doc(dbA(), `entitlements/${A}`), { plan: 'pro_plus' }));
+    await seed();
+    await assertFails(updateDoc(doc(dbA(), `entitlements/${A}`), { plan: 'pro_plus' }));
+  });
+  it('RT-18 an owner can remove their plan record (account deletion)', async () => {
+    await seed();
+    await assertFails(deleteDoc(doc(dbB(), `entitlements/${A}`)));
+    await assertSucceeds(deleteDoc(doc(dbA(), `entitlements/${A}`)));
+  });
+});

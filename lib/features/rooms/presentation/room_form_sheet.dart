@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/theme.dart';
 import '../../../core/failures.dart';
@@ -24,6 +25,7 @@ class _RoomFormSheetState extends ConsumerState<RoomFormSheet> {
   late final TextEditingController _number;
   late final TextEditingController _beds;
   Map<String, String> _errors = const {};
+  bool _planLimitHit = false;
 
   @override
   void initState() {
@@ -51,8 +53,20 @@ class _RoomFormSheetState extends ConsumerState<RoomFormSheet> {
         Navigator.pop(context);
         showSnack(context, widget.roomId == null ? 'Room $number added' : 'Room updated');
       case Fail(:final failure):
-        setState(() => _errors = failure is ValidationFailure ? failure.fieldErrors : {'roomNumber': failure.message});
+        setState(() {
+          _planLimitHit = failure is BusinessRuleFailure && failure.rule == BusinessRule.planBedLimit;
+          _errors = switch (failure) {
+            ValidationFailure(:final fieldErrors) => fieldErrors,
+            _ => {_planLimitHit ? 'totalBeds' : 'roomNumber': failure.message},
+          };
+        });
     }
+  }
+
+  void _openPlans() {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    router.push('/plans');
   }
 
   @override
@@ -81,6 +95,7 @@ class _RoomFormSheetState extends ConsumerState<RoomFormSheet> {
           decoration: InputDecoration(
             labelText: 'Total beds',
             errorText: _errors['totalBeds'],
+            errorMaxLines: 3,
             helperText: occ != null && occ.occupied > 0
                 ? '${occ.occupied} tenant${occ.occupied == 1 ? '' : 's'} stay here, so beds can\'t go below ${occ.occupied}.'
                 : '1 to 20 beds',
@@ -88,6 +103,10 @@ class _RoomFormSheetState extends ConsumerState<RoomFormSheet> {
           ),
         ),
         const SizedBox(height: 20),
+        if (_planLimitHit) ...[
+          OutlinedButton(onPressed: _openPlans, child: const Text('See plans')),
+          const SizedBox(height: 10),
+        ],
         FilledButton(onPressed: _save, child: Text(editing ? 'Save' : 'Add room')),
         if (editing) ...[
           const SizedBox(height: 4),
