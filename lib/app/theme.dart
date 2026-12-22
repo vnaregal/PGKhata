@@ -89,6 +89,7 @@ ThemeData buildTheme() {
     chipTheme: base.chipTheme.copyWith(
       selectedColor: AppColors.brand,
       checkmarkColor: Colors.white,
+      secondaryLabelStyle: const TextStyle(color: Colors.white), // selected choice chips
       side: const BorderSide(color: AppColors.line),
     ),
   );
