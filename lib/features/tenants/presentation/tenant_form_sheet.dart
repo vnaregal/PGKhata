@@ -187,7 +187,7 @@ class _TenantFormSheetState extends ConsumerState<TenantFormSheet> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(7)],
           decoration: InputDecoration(
             labelText: 'Monthly rent',
-            prefixText: 'â‚¹ ',
+            prefixText: '₹ ',
             errorText: _errors['rent'],
             helperText: _editing ? 'Changes apply from this month onward.' : null,
           ),
@@ -230,8 +230,8 @@ class _TenantFormSheetState extends ConsumerState<TenantFormSheet> {
                 DropdownMenuItem(
                   value: o.room.id,
                   child: Text(o.room.id == tenant?.roomId
-                      ? 'Room ${o.room.roomNumber} Â· current room'
-                      : 'Room ${o.room.roomNumber} Â· ${o.vacant} bed${o.vacant == 1 ? '' : 's'} free'),
+                      ? 'Room ${o.room.roomNumber} · current room'
+                      : 'Room ${o.room.roomNumber} · ${o.vacant} bed${o.vacant == 1 ? '' : 's'} free'),
                 ),
             ],
             onChanged: (v) => setState(() => _roomId = v),
